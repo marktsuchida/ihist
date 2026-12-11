@@ -80,6 +80,19 @@ jobs:
         uses: MinoruSekine/setup-scoop@v4.0.2
         with:
           apps: pkg-config opencv
+      # The standalone LLVM on the runner image can lag behind what the MSVC
+      # STL requires; make sure we use VS's bundled clang-cl.
+      - name: Use VS-bundled clang-cl (Windows)
+        if: matrix.cxx == 'clang-cl'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath
+          if (-not $vs) { throw "No VS installation with bundled clang found" }
+          $bin = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
+          $bin >> $env:GITHUB_PATH
+          & "$bin\clang-cl.exe" --version
       - name: Build and test
         shell: bash
         run: |
@@ -129,6 +142,19 @@ jobs:
         uses: MinoruSekine/setup-scoop@v4.0.2
         with:
           apps: pkg-config
+      # The standalone LLVM on the runner image can lag behind what the MSVC
+      # STL requires; make sure we use VS's bundled clang-cl.
+      - name: Use VS-bundled clang-cl (Windows)
+        if: startsWith(matrix.os, 'windows-')
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath
+          if (-not $vs) { throw "No VS installation with bundled clang found" }
+          $bin = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
+          $bin >> $env:GITHUB_PATH
+          & "$bin\clang-cl.exe" --version
       - uses: pypa/cibuildwheel@v3.3.0
         env:
           CIBW_ENVIRONMENT_LINUX: >-
@@ -218,6 +244,19 @@ jobs:
         uses: MinoruSekine/setup-scoop@v4.0.2
         with:
           apps: pkg-config
+      # The standalone LLVM on the runner image can lag behind what the MSVC
+      # STL requires; make sure we use VS's bundled clang-cl.
+      - name: Use VS-bundled clang-cl (Windows)
+        if: matrix.cxx == 'clang-cl'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath
+          if (-not $vs) { throw "No VS installation with bundled clang found" }
+          $bin = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
+          $bin >> $env:GITHUB_PATH
+          & "$bin\clang-cl.exe" --version
       - name: Install tools
         run: uv tool install rust-just
       - name: Build JNI library in manylinux container
