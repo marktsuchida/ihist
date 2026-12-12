@@ -59,13 +59,19 @@ jobs:
           python-version: 3.14
       - name: Install tools
         run: uv tool install rust-just
-      - name: Install dependencies - macOS
-        if: startsWith(matrix.runner, 'macos-')
-        run: brew install tbb
-      - name: Install OpenCV - macOS (not Intel)
-        # This is very slow on macos-15-intel so skip there.
+      # Homebrew is slow (OpenCV) and unreliable (TBB) on macos-15-intel, so we
+      # build a static oneTBB there instead and skip OpenCV.
+      - name: Install dependencies - macOS (not Intel)
         if: matrix.runner == 'macos-15'
-        run: brew install opencv
+        run: brew install tbb opencv
+      - name: Build oneTBB from source - macOS Intel
+        if: matrix.runner == 'macos-15-intel'
+        env:
+          TBB_PREFIX: ${{ runner.temp }}/tbb
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: |
+          bash ./scripts/build_static_tbb.sh
+          echo "PKG_CONFIG_PATH=$TBB_PREFIX/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Install dependencies - Ubuntu
         if: startsWith(matrix.runner, 'ubuntu-')
         run: |
