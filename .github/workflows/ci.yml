@@ -16,8 +16,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - uses: pre-commit/action@v3.0.1
@@ -53,7 +53,7 @@ jobs:
       CXX: ${{ matrix.cxx }}
       MACOSX_DEPLOYMENT_TARGET: 12.0
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: 3.14
@@ -83,7 +83,7 @@ jobs:
            sudo apt-get install g++-14
       - name: Install dependencies (Windows)
         if: startsWith(matrix.runner, 'windows-')
-        uses: MinoruSekine/setup-scoop@v4.0.2
+        uses: MinoruSekine/setup-scoop@v5.0.1
         with:
           apps: pkg-config opencv
       # The standalone LLVM on the runner image can lag behind what the MSVC
@@ -112,7 +112,7 @@ jobs:
     env:
       CXX: clang++
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: 3.14
@@ -142,10 +142,10 @@ jobs:
             deployment_target: "10.15"
             name: macos-15-x86_64
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install pkg-config (Windows)
         if: startsWith(matrix.os, 'windows-')
-        uses: MinoruSekine/setup-scoop@v4.0.2
+        uses: MinoruSekine/setup-scoop@v5.0.1
         with:
           apps: pkg-config
       # The standalone LLVM on the runner image can lag behind what the MSVC
@@ -177,7 +177,7 @@ jobs:
             PKG_CONFIG_PATH="$RUNNER_TEMP/tbb/lib/pkgconfig"
           CIBW_ARCHS_MACOS: ${{ matrix.arch }}
           CIBW_TEST_SKIP: "*-macosx_x86_64"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
@@ -188,16 +188,16 @@ jobs:
     permissions:
       id-token: write # PyPI trusted publishing
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: 3.14
       - run: uv build --sdist -C setup-args=-Dtbb=disabled
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: python-sdist
           path: dist/ihist-*.tar.gz
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           merge-multiple: true
@@ -236,7 +236,7 @@ jobs:
       CJDK_ARCH: ${{ matrix.jdk_arch }}
       CXX: ${{ matrix.cxx }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: 3.14
@@ -247,7 +247,7 @@ jobs:
           brew install bash
       - name: Install pkg-config (Windows)
         if: startsWith(matrix.os, 'windows-')
-        uses: MinoruSekine/setup-scoop@v4.0.2
+        uses: MinoruSekine/setup-scoop@v5.0.1
         with:
           apps: pkg-config
       # The standalone LLVM on the runner image can lag behind what the MSVC
@@ -278,7 +278,7 @@ jobs:
       - name: Build JARs and test
         shell: bash
         run: just java-only-test
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: jni-jars-${{ matrix.name }}
           path: java/target/ihist-*-natives-*.jar
@@ -287,18 +287,18 @@ jobs:
     needs: [lint, test, test-no-tbb, jni-jars]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: 3.14
       - name: Install tools
         run: uv tool install rust-just
       - run: just java-package-no-jni
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: java-jars
           path: java/target/ihist-*.jar
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: jni-jars-*
           merge-multiple: true
@@ -332,7 +332,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@v7
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
