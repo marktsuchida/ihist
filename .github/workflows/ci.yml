@@ -155,7 +155,7 @@ jobs:
           if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
           $bin >> $env:GITHUB_PATH
           & "$bin\clang-cl.exe" --version
-      - uses: pypa/cibuildwheel@v3.3.0
+      - uses: pypa/cibuildwheel@v4.4.0
         env:
           CIBW_ENVIRONMENT_LINUX: >-
             TBB_PREFIX=/tmp/tbb
