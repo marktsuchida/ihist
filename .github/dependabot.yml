@@ -1,0 +1,16 @@
+# This file is part of ihist
+# Copyright 2026 Board of Regents of the University of Wisconsin System
+# SPDX-License-Identifier: MIT
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
